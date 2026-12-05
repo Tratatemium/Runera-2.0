@@ -187,6 +187,99 @@ Get current user's profile.
 
 ---
 
+### GET /users/me/stats
+
+Get running stats for the current user: totals for this week, this year and all time, plus personal records.
+
+**Periods**
+
+- `week`: the current week, Monday through Sunday, based on each run's `date`.
+- `year`: the current calendar year.
+- `allTime`: every run.
+- `avgPaceSecPerKm` is the period's total time divided by its total distance, not an average of each run's pace.
+- Periods use the server's time zone (UTC on Vercel).
+
+**Records** (each is the matching run, or `null`):
+
+| Key                  | Run returned                                         |
+| -------------------- | ---------------------------------------------------- |
+| `longestRun`         | Greatest `distanceMeters`                            |
+| `longestRunDuration` | Greatest `durationSec`                               |
+| `fastestPace`        | Lowest `paceSecPerKm` across all runs                |
+| `1k`                 | Fastest pace among runs of 1 km up to under 5 km     |
+| `5k`                 | Fastest pace among runs of 5 km up to under 10 km    |
+| `10k`                | Fastest pace among runs of 10 km up to under 21.0975 km |
+| `halfMarathon`       | Fastest pace among runs of 21.0975 km up to under 42.195 km |
+| `marathon`           | Fastest pace among runs of 42.195 km or more         |
+
+Distance records use bands, so a 7 km run counts toward `5k`. The values are those of the whole run, not a time at exactly that distance.
+
+**Response** (200 OK)
+
+```json
+{
+  "status": "success",
+  "data": {
+    "stats": {
+      "week": {
+        "totalRuns": 2,
+        "totalTimeSec": 4200,
+        "totalDistanceMeters": 13000,
+        "avgPaceSecPerKm": 323.08
+      },
+      "year": {
+        "totalRuns": 48,
+        "totalTimeSec": 98400,
+        "totalDistanceMeters": 312000,
+        "avgPaceSecPerKm": 315.38
+      },
+      "allTime": {
+        "totalRuns": 120,
+        "totalTimeSec": 252000,
+        "totalDistanceMeters": 790000,
+        "avgPaceSecPerKm": 318.99
+      },
+      "records": {
+        "longestRun": {
+          "runId": "a3bb189e-8bf9-3888-9912-ace4e6543002",
+          "durationSec": 7800,
+          "distanceMeters": 25000,
+          "paceSecPerKm": 312,
+          "date": "2026-10-04T00:00:00.000Z"
+        },
+        "longestRunDuration": { "...": "same shape as longestRun" },
+        "fastestPace": { "...": "same shape as longestRun" },
+        "1k": { "...": "same shape as longestRun" },
+        "5k": { "...": "same shape as longestRun" },
+        "10k": { "...": "same shape as longestRun" },
+        "halfMarathon": { "...": "same shape as longestRun" },
+        "marathon": null
+      }
+    }
+  }
+}
+```
+
+If a period has no runs, all four of its fields are `null`. A user with no runs gets `null` for every period field and every record:
+
+```json
+{
+  "week": {
+    "totalRuns": null,
+    "totalTimeSec": null,
+    "totalDistanceMeters": null,
+    "avgPaceSecPerKm": null
+  }
+}
+```
+
+**Errors**
+
+- `401`: Invalid or missing token
+- `404`: User not found
+
+---
+
 ### PATCH /users/me/profile
 
 Update user profile. All fields optional; at least one required.
@@ -226,6 +319,89 @@ Update user profile. All fields optional; at least one required.
 
 - `400`: Validation error
 - `401`: Invalid or missing token
+- `415`: Content-Type must be application/json
+
+---
+
+### PATCH /users/me/running-profile
+
+Update the current user's running preferences and health considerations. These feed the web app's training program.
+
+The body has two optional top-level keys, `runningPreferences` and `health`. At least one is required, and any other top-level key is rejected. Every nested field is optional, but each object you send must contain at least one of its fields.
+
+> **Each top-level key you send replaces that whole section.** Sending `runningPreferences` overwrites all stored running preferences, so fields you leave out are cleared. To change one field, send the full section with that field changed. A section you don't send is left unchanged.
+
+**Fields**
+
+| Field | Type | Rules |
+| ----- | ---- | ----- |
+| `runningPreferences.constraints.availableDays` | string[] | Unique weekdays: `monday` … `sunday` |
+| `runningPreferences.constraints.maxRunMinutes` | number | Positive |
+| `runningPreferences.preferences.runsPerWeek` | number \| `"flexible"` | A positive number, or `"flexible"` |
+| `runningPreferences.preferences.longRunDay` | string | A weekday: `monday` … `sunday` |
+| `runningPreferences.preferences.runTypes` | string[] | Unique values: `easy`, `long`, `tempo`, `intervals` |
+| `runningPreferences.notes` | string | |
+| `health.items` | string[] | Unique values: `previous_injury`, `current_injury`, `breathing`, `joint_mobility`, `other`. An empty array means "no health considerations". |
+| `health.notes` | string | |
+
+**Request Body**
+
+```json
+{
+  "runningPreferences": {
+    "constraints": {
+      "availableDays": ["monday", "wednesday", "saturday"],
+      "maxRunMinutes": 90
+    },
+    "preferences": {
+      "runsPerWeek": 3,
+      "longRunDay": "saturday",
+      "runTypes": ["easy", "long"]
+    },
+    "notes": "Prefer routes with minimal traffic."
+  },
+  "health": {
+    "items": ["previous_injury"],
+    "notes": "Occasional knee discomfort after long runs."
+  }
+}
+```
+
+**Response** (200 OK)
+
+The response returns both sections as they are now stored, including any section you didn't send.
+
+```json
+{
+  "status": "success",
+  "data": {
+    "savedRunningProfile": {
+      "runningPreferences": {
+        "constraints": {
+          "availableDays": ["monday", "wednesday", "saturday"],
+          "maxRunMinutes": 90
+        },
+        "preferences": {
+          "runsPerWeek": 3,
+          "longRunDay": "saturday",
+          "runTypes": ["easy", "long"]
+        },
+        "notes": "Prefer routes with minimal traffic."
+      },
+      "health": {
+        "items": ["previous_injury"],
+        "notes": "Occasional knee discomfort after long runs."
+      }
+    }
+  }
+}
+```
+
+**Errors**
+
+- `400`: Validation error, such as an empty body, an unknown field, a wrong type or an invalid enum value. `field` gives the dotted path, for example `runningPreferences.constraints.maxRunMinutes`.
+- `401`: Invalid or missing token
+- `404`: User not found
 - `415`: Content-Type must be application/json
 
 ---
@@ -564,6 +740,22 @@ Status: 204 No Content
     dateOfBirth: Date,       // optional
     heightCm: Number,        // optional
     weightKg: Number         // optional
+  },
+  runningPreferences: {      // see PATCH /users/me/running-profile
+    constraints: {
+      availableDays: String[],         // optional, weekdays
+      maxRunMinutes: Number            // optional
+    },
+    preferences: {
+      runsPerWeek: Number | "flexible", // optional
+      longRunDay: String,              // optional, weekday
+      runTypes: String[]               // optional, easy | long | tempo | intervals
+    },
+    notes: String                      // optional
+  },
+  health: {
+    items: String[],         // previous_injury | current_injury | breathing | joint_mobility | other
+    notes: String            // optional
   },
   createdAt: Date,
   updatedAt: Date
