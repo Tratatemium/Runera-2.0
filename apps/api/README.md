@@ -1,107 +1,147 @@
-﻿# Runners API
+﻿# Runera API
 
-A RESTful API for tracking running activities and managing user profiles. Built with Node.js, Express, and MongoDB.
+REST API for the Runera running tracker: accounts, profiles, run logging and running stats. Built with Node.js, Express 5, MongoDB and TypeScript. Package name: `@runera/api`.
+
+Deployed: https://runners-api-lac.vercel.app/
 
 ## Features
 
 - Cookie-based JWT authentication with bcrypt password hashing
-- User registration, login, and session management
-- User profile and account management (with current-password verification)
-- Running activity tracking (create, read, update, delete)
-- Admin-level access controls with permission guards
-- Input validation and error handling
-- Complete test coverage
+- Token versioning to revoke sessions (`logoutAll`, credential changes)
+- Profile, running profile (preferences and health considerations) and account management. Account changes require the current password.
+- Run CRUD. The API derives `date` and `paceSecPerKm` on write.
+- User stats: all-time, yearly and weekly totals, plus personal records (longest run, fastest pace, best 1k/5k/10k/half/marathon)
+- Roles (`user` / `admin`) with permission guards (admin, owner-or-admin)
+- Input validation and consistent JSON error responses
+- Jest + Supertest test suite against an in-memory MongoDB
 
 ## Tech Stack
 
-- **Runtime**: Node.js
+- **Runtime**: Node.js, TypeScript (ESM), `tsx` for development
 - **Framework**: Express 5
-- **Database**: MongoDB with Mongoose ODM
-- **Authentication**: JWT stored in HTTP-only cookies, with token versioning
-- **Password Security**: bcrypt
-- **Testing**: Jest, Supertest, MongoDB Memory Server
-- **Environment**: dotenv
+- **Database**: MongoDB with Mongoose
+- **Auth**: `jsonwebtoken` in an HTTP-only cookie, bcrypt
+- **Shared types**: `@runera/shared` workspace package
+- **Deployment**: Vercel serverless (`serverless-http`)
+- **Testing**: Jest (ts-jest), Supertest, MongoDB Memory Server
 
-## Installation
+## Setup
+
+This package lives in a pnpm monorepo. Install from the repo root:
 
 ```bash
-npm install
+pnpm install
 ```
 
-## Environment Variables
-
-Create a `.env` file:
+Create `apps/api/.env`:
 
 ```env
-PORT=3000
+PORT=4000
 MONGO_URI=mongodb://localhost:27017/runners-db
 TOKEN_KEY=your-secret-jwt-key-here
 ```
 
-## Usage
+All three are required: the server throws on startup if any is missing. Use a port other than 3000 if you run the web app alongside it.
+
+## Scripts
+
+From the repo root:
 
 ```bash
-# Start server
-node src/server.js
-
-# Run tests
-npm test
+pnpm dev:api     # start in watch mode (tsx watch src/server.ts)
+pnpm test:api    # run the test suite
 ```
+
+From `apps/api/`:
+
+| Command      | Description                                              |
+| ------------ | -------------------------------------------------------- |
+| `pnpm dev`   | Start the dev server with `NODE_ENV=development`         |
+| `pnpm test`  | Run Jest with `NODE_ENV=test`                            |
+| `pnpm build` | Compile TypeScript to `dist/`                            |
+| `pnpm start` | Run `dist/index.js` (the serverless handler; see below)  |
+
+> `dist/index.js` exports a request handler for Vercel and doesn't open a port. To run the compiled server locally, use `node dist/server.js`.
+
+## Entry Points
+
+| File            | Used by        | What it does                                          |
+| --------------- | -------------- | ----------------------------------------------------- |
+| `src/server.ts` | Local dev      | Connects to MongoDB, then calls `app.listen(PORT)`    |
+| `src/index.ts`  | Vercel         | Exports a handler that connects to MongoDB on first request |
+| `src/app.ts`    | Both           | Express app: middleware, CORS, routers, error handler |
+
+`vercel.json` rewrites every request to `/api/index.js`.
+
+CORS allows credentials from `http://localhost:3000`, `https://runera.vercel.app` and Vercel preview URLs matching `runera-*.vercel.app`.
 
 ## API Overview
 
-See [API_DOCS.md](API_DOCS.md) for complete documentation.
+See [API_DOCS.md](API_DOCS.md) for request and response details.
 
-**Base URL**: `http://localhost:3000/api/v1`
+**Base URL**: `http://localhost:<PORT>/api/v1`
 
-**Health Check** (no `/api/v1` prefix)
-- `GET /health` - Server status, uptime, and DB connection state
+**Service**
+- `GET /`: service status (Vercel root)
+- `GET /health`: status, uptime, version and DB connection state (no `/api/v1` prefix)
 
-**Authentication** — token stored in HTTP-only cookie
-- `POST /api/v1/auth/signup` - Register new user
-- `POST /api/v1/auth/login` - Login and set session cookie
-- `POST /api/v1/auth/logout` - Clear session cookie
-- `POST /api/v1/auth/logoutAll` - Invalidate all sessions (requires auth)
+**Auth** (the token is stored in an HTTP-only cookie)
+- `POST /auth/signup`: register
+- `POST /auth/login`: log in with username or email (`identifier`) and set the cookie
+- `POST /auth/logout`: clear the cookie
+- `POST /auth/logoutAll`: invalidate all sessions (requires auth)
 
-**Users**
-- `GET /api/v1/users/me` - Get current user
-- `PATCH /api/v1/users/me/profile` - Update profile (firstName, lastName, dateOfBirth, heightCm, weightKg) — body nested under `profile` key
-- `PATCH /api/v1/users/me/account` - Update account credentials (requires `currentPassword` + one of `newEmail`, `newUsername`, `newPassword`)
-- `GET /api/v1/users` - Get all users (admin only)
-- `GET /api/v1/users/:id` - Get user by ID (admin or self)
+**Current user**
+- `GET /users/me`: current user
+- `GET /users/me/stats`: totals (all-time, year, week) and personal records
+- `PATCH /users/me/profile`: name, date of birth, height, weight, gender, running experience. The body is nested under `profile`.
+- `PATCH /users/me/running-profile`: `runningPreferences` (available days, max run minutes, runs per week, long-run day, run types, notes) and `health` (items, notes)
+- `PATCH /users/me/account`: requires `currentPassword` and at least one of `newEmail`, `newUsername`, `newPassword`
 
 **Runs**
-- `POST /api/v1/users/me/runs` - Create run
-- `GET /api/v1/users/me/runs` - Get my runs
-- `GET /api/v1/runs/:id` - Get run by ID
-- `PATCH /api/v1/runs/:id` - Update run (owner or admin)
-- `DELETE /api/v1/runs/:id` - Delete run (owner or admin)
+- `POST /users/me/runs`: create a run
+- `GET /users/me/runs`: list my runs
+- `GET /runs/:id`: get a run by ID
+- `PATCH /runs/:id`: update a run (owner or admin)
+- `DELETE /runs/:id`: delete a run (owner or admin)
+
+**Admin**
+- `GET /users`: all users (admin only)
+- `GET /users/:id`: user by ID (admin or self)
 
 ## Architecture
 
-**Layered Structure**
-- **Routers**: Route definitions and endpoint setup
-- **Middleware**: Auth (cookie-based), validation, guards, error handling
-- **Controllers**: Request/response handling
-- **Services**: Business logic
-- **Repositories**: Database operations
-- **Models**: Mongoose schemas
-- **Utils**: Helpers (JWT, password, DB, response)
+```
+src/
+  routers/       Route definitions; chain validation → auth → guard → controller
+  middleware/    checkAuth (cookie JWT), checkPermissions guards, validation, error handler
+  controllers/   Request/response handling
+  services/      Business logic
+  repositories/  Mongoose queries and aggregations (e.g. stats)
+  models/        User and Run schemas
+  errors/        Typed API errors
+  utils/         JWT, password, DB, response and server helpers
+  config/        Environment loading and validation
+```
 
-**Key Features**
-- Token versioning for session invalidation (`logoutAll`, account updates)
-- Permission-based guards (admin, owner-or-admin)
-- Comprehensive input validation
-- Derived run fields (`date`, `paceSecPerKm`) computed on write
-- Role field on users (`user` | `admin`)
+**Data**
+- **User**: `account` (username, email, last login), `credentials` (bcrypt hash and metadata), `auth.accessTokenVersion`, `profile`, `runningPreferences`, `health`, `role`
+- **Run**: `runId` (UUID), `userId`, `runType` (`base`, `recovery`, `tempo`, `longRun`, `interval` or `race`), `startTime`, `date`, `durationSec`, `distanceMeters`, `paceSecPerKm`, plus optional `title`, `notes`, `perceivedEffort` (1–10) and `weather`
 
 ## Testing
 
-Tests cover all endpoints and include:
-- Auth (signup, login, logout, session management)
-- Users (profile, account, admin operations)
-- Runs (CRUD operations)
-- Input validation and error handling
+```bash
+pnpm test:api
+```
+
+Tests run against MongoDB Memory Server, so no database setup is needed. The suites live in `test/__tests__/`:
+
+- **auth**: signup, login, session handling
+- **runs**: create, read, update, delete
+- **users**: profile, running profile, account, stats, admin
+- **server**: health check
+
+Fixtures, seeding and helpers are in `test/`. See [test/TEST_DOCUMENTATION.md](test/TEST_DOCUMENTATION.md). `test.http` has manual requests for REST Client.
 
 ## License
 
