@@ -1,0 +1,147 @@
+{
+  "pkg": "@runera/web",
+  "globalName": "Runera",
+  "shape": "package",
+  "entry": ".design-sync/src/entry.ts",
+  "srcDir": "apps/web/src/components",
+  "provider": {
+    "component": "RuneraRoot"
+  },
+  "componentSrcMap": {
+    "Button": "apps/web/src/components/ui/Button/Button.tsx",
+    "ButtonLink": "apps/web/src/components/ui/Button/ButtonLink.tsx",
+    "WindowControls": "apps/web/src/components/ui/Button/WindowControls/WindowControls.tsx",
+    "FormField": "apps/web/src/components/ui/FormField/FormField.tsx",
+    "FormRadio": "apps/web/src/components/ui/FormRadio/FormRadio.tsx",
+    "Loading": "apps/web/src/components/ui/Loading/Loading.tsx",
+    "Logo": "apps/web/src/components/ui/Logo/Logo.tsx",
+    "Dialog": "apps/web/src/components/ui/Dialog/Dialog.tsx",
+    "ConfirmDialog": "apps/web/src/components/ui/Dialog/ConfirmDialog/ConfirmDialog.tsx",
+    "Panel": "apps/web/src/components/ui/Panel/Panel.tsx",
+    "Card": "apps/web/src/components/ui/Card/Card.tsx",
+    "CircleProgress": "apps/web/src/components/ui/CircleProgress/CircleProgress.tsx",
+    "RunItem": "apps/web/src/components/runs/RunItem/RunItem.tsx",
+    "RunItemFull": "apps/web/src/components/runs/RunItemFull/RunItemFull.tsx",
+    "RunActions": "apps/web/src/components/runs/RunActions/RunActions.tsx",
+    "RunFormPage": "apps/web/src/components/runs/RunFormPage/RunFormPage.tsx",
+    "PaceScale": "apps/web/src/components/runs/PaceScale/PaceScale.tsx",
+    "EffortCircle": "apps/web/src/components/runs/EffortCircle/EffortCircle.tsx",
+    "SplitsChart": "apps/web/src/components/runs/SplitsChart/SplitsChart.tsx",
+    "StatsPanel": "apps/web/src/components/user/StatsPanel/StatsPanel.tsx",
+    "Calendar": "apps/web/src/components/user/Calendar/Calendar.tsx",
+    "DayDetails": "apps/web/src/components/user/Calendar/DayDetails/DayDetails.tsx",
+    "Header": "apps/web/src/components/layout/Header/Header.tsx",
+    "Footer": "apps/web/src/components/layout/Footer/Footer.tsx",
+    "AuthCard": "apps/web/src/components/auth/AuthCard/AuthCard.tsx",
+    "UserMenu": "apps/web/src/components/auth/UserMenu/UserMenu.tsx",
+    "RuneraRoot": null,
+    "Program": null,
+    "Providers": null,
+    "RequireAuth": null,
+    "ScrollToTop": null,
+    "CalendarDayButton": null,
+    "Spinner": null
+  },
+  "dtsPropsFor": {
+    "Button": "/** Visible label. Replaced by a spinner while isSubmitting. */ buttonText: string; variant: \"primary\" | \"secondary\" | \"tertiary\" | \"transparent\" | \"transparentAccent\" | \"toggle\"; /** Optional icon element, rendered before the label. */ children?: React.ReactNode; /** Shows a spinner and disables the button. */ isSubmitting?: boolean; /** Pressed state, used with variant \"toggle\". */ active?: boolean; size?: \"small\"; type?: \"button\" | \"submit\" | \"reset\"; disabled?: boolean; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; className?: string;",
+    "ButtonLink": "/** Destination href (a Next.js Link). */ linkDirection: string; linkText: string; variant: \"primary\" | \"secondary\" | \"tertiary\" | \"transparent\" | \"transparentAccent\"; /** Optional icon element, rendered before the label. */ children?: React.ReactNode; size?: \"small\"; disabled?: boolean; active?: boolean; /** Navigates back in history instead of to linkDirection. */ goBack?: boolean; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void; className?: string;",
+    "WindowControls": "variant: \"close\" | \"minimize\"; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; \"aria-label\"?: string;",
+    "FormField": "id: string; label: React.ReactNode; name: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void; layout?: \"column\" | \"row\" | \"columnReverse\"; /** Any input type, plus \"textarea\". \"password\" adds a show/hide toggle; \"range\" fills its track; \"radio\" and \"checkbox\" render as a pill. */ type?: string; min?: number; max?: number; step?: number; checked?: boolean; placeholder?: string; /** Error message shown under the field; also marks it aria-invalid. */ inputError?: string; onFocus?: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onBlur?: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void; className?: string; inputClassName?: string; labelClassName?: string;",
+    "FormRadio": "/** Field name; also selects the icon set (e.g. \"runType\", \"weather\"). */ name: string; label?: string; variant: \"withIcon\" | \"profile\"; /** One entry per option; each value must be a string. */ fieldsArray: { id: string; label: string; name: string; value?: string; type?: \"radio\" }[]; /** Form state keyed by field name; formState[name].value is the selected option. */ formState: Record<string, { value: string; error?: string }>; inputHandlers: { onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void };",
+    "Logo": "variant: \"primary\" | \"secondary\"; size?: \"small\" | \"big\"; /** Show the \"Runera\" wordmark next to the mark. Default true. */ showBrandName?: boolean;",
+    "Dialog": "isOpen: boolean; variant: \"confirmDialog\" | \"dayDetails\"; /* confirmDialog */ title?: string; text?: string; action1Text?: string; onAction1?: () => void; action2Text?: string; onAction2?: () => void; /* dayDetails */ date?: Date; onClose?: () => void;",
+    "ConfirmDialog": "title: string; text: string; action1Text: string; onAction1: () => void; action2Text: string; onAction2: () => void;",
+    "Panel": "variant: \"light\" | \"onAccent\" | \"frosted\" | \"accent\" | \"frostedAccent\" | \"frostedWarm\" | \"cloudy\" | \"cloudyWarm\" | \"opaqueAccent\" | \"gradientAccent\" | \"gradient3to1\"; children?: React.ReactNode; className?: string; style?: React.CSSProperties;",
+    "Card": "cardLabel?: string; cardValue?: string; cardUnit?: string; cardDate?: string; variant?: \"light\" | \"onAccent\" | \"userPref\"; /** Picks one of 8 decorative background shapes (value % 8). */ decorVariant?: number; /** \"duration\" styles h/m/s suffixes in cardValue (e.g. \"1h 47m\") as units. */ type?: \"duration\"; /** Icon component (e.g. a react-icons icon), rendered in a round badge. */ icon?: React.ComponentType<{ className?: string }>; children?: React.ReactNode; className?: string; onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;",
+    "CircleProgress": "radius: number; /** 0–100. The ring colour follows the effort scale. */ percentage: number; showNumber?: \"percentage\" | \"decimal\" | null;",
+    "RunItem": "run: { runId: string; userId: string; runType: \"base\" | \"recovery\" | \"tempo\" | \"longRun\" | \"interval\" | \"race\"; startTime: string; date: string; durationSec: number; formattedDuration: string; distanceMeters: number; distanceKm: number; paceSecPerKm: number; formattedPace: string; title?: string; notes?: string; perceivedEffort?: number /* 1–10 */; weather?: \"sunny\" | \"partlyCloudy\" | \"cloudy\" | \"rain\" | \"snow\" | \"windy\" | \"hot\" | \"cold\" }; variant: \"full\" | \"short\"; loading: \"idle\" | \"fetchingRuns\" | \"creatingRun\" | \"updatingRun\" | \"deletingRun\"; loadingRunId: string | null; onDelete: (runId: string) => Promise<void>; /** Plays the enter animation. */ isEntering: boolean;",
+    "RunItemFull": "/** Id of a run in the runs store (RuneraRoot's runs). */ runId: string;",
+    "RunActions": "run: { runId: string; userId: string; runType: \"base\" | \"recovery\" | \"tempo\" | \"longRun\" | \"interval\" | \"race\"; startTime: string; date: string; durationSec: number; formattedDuration: string; distanceMeters: number; distanceKm: number; paceSecPerKm: number; formattedPace: string; title?: string; notes?: string; perceivedEffort?: number /* 1–10 */; weather?: \"sunny\" | \"partlyCloudy\" | \"cloudy\" | \"rain\" | \"snow\" | \"windy\" | \"hot\" | \"cold\" }; layout: \"vertical\" | \"horizontal\"; loading: \"idle\" | \"fetchingRuns\" | \"creatingRun\" | \"updatingRun\" | \"deletingRun\"; loadingRunId: string | null; onDelete: (runId: string) => Promise<void>; isRemoving: boolean; setIsRemoving: (value: boolean) => void;",
+    "RunFormPage": "/** Edit this run from the runs store; omit to log a new run. */ runId?: string;",
+    "PaceScale": "/** This run's pace, compared against the signed-in user's all-time average. Renders nothing without a user. */ paceSecPerKm: number; variant: \"short\" | \"stretch\"; className?: string;",
+    "EffortCircle": "/** Perceived effort on the app's 1–10 scale; omit for \"-\". */ perceivedEffort?: number;",
+    "SplitsChart": "run: { runId: string; userId: string; runType: \"base\" | \"recovery\" | \"tempo\" | \"longRun\" | \"interval\" | \"race\"; startTime: string; date: string; durationSec: number; formattedDuration: string; distanceMeters: number; distanceKm: number; paceSecPerKm: number; formattedPace: string; title?: string; notes?: string; perceivedEffort?: number /* 1–10 */; weather?: \"sunny\" | \"partlyCloudy\" | \"cloudy\" | \"rain\" | \"snow\" | \"windy\" | \"hot\" | \"cold\" };",
+    "StatsPanel": "/** Reads the signed-in user's stats. Renders nothing without a user. */ type: \"stats\" | \"records\" | \"shortStats\";",
+    "DayDetails": "date: Date; onClose: () => void;",
+    "AuthCard": "title: string; subtitle: string; buttonText: string; onSubmit: (e: React.FormEvent<HTMLFormElement>) => void; /** The form fields (FormField elements). */ children?: React.ReactNode; footerContent?: React.ReactNode; isSubmitting?: boolean; formError?: string;"
+  },
+  "docsMap": {
+    "Button": ".design-sync/groups/Actions.md",
+    "ButtonLink": ".design-sync/groups/Actions.md",
+    "WindowControls": ".design-sync/groups/Actions.md",
+    "FormField": ".design-sync/groups/Forms.md",
+    "FormRadio": ".design-sync/groups/Forms.md",
+    "Panel": ".design-sync/groups/Surfaces.md",
+    "Card": ".design-sync/groups/Surfaces.md",
+    "Dialog": ".design-sync/groups/Surfaces.md",
+    "ConfirmDialog": ".design-sync/groups/Surfaces.md",
+    "Loading": ".design-sync/groups/Feedback.md",
+    "CircleProgress": ".design-sync/groups/Feedback.md",
+    "EffortCircle": ".design-sync/groups/Feedback.md",
+    "Logo": ".design-sync/groups/Brand.md",
+    "RunItem": ".design-sync/groups/Runs.md",
+    "RunItemFull": ".design-sync/groups/Runs.md",
+    "RunActions": ".design-sync/groups/Runs.md",
+    "RunFormPage": ".design-sync/groups/Runs.md",
+    "PaceScale": ".design-sync/groups/Runs.md",
+    "SplitsChart": ".design-sync/groups/Runs.md",
+    "StatsPanel": ".design-sync/groups/Stats.md",
+    "Calendar": ".design-sync/groups/Stats.md",
+    "DayDetails": ".design-sync/groups/Stats.md",
+    "Header": ".design-sync/groups/Layout.md",
+    "Footer": ".design-sync/groups/Layout.md",
+    "UserMenu": ".design-sync/groups/Layout.md",
+    "AuthCard": ".design-sync/groups/Auth.md"
+  },
+  "overrides": {
+    "Dialog": {
+      "cardMode": "single",
+      "viewport": "900x700"
+    },
+    "DayDetails": {
+      "cardMode": "single",
+      "viewport": "900x800"
+    },
+    "RunItemFull": {
+      "cardMode": "column"
+    },
+    "RunFormPage": {
+      "cardMode": "column"
+    },
+    "Header": {
+      "cardMode": "column"
+    },
+    "Footer": {
+      "cardMode": "column"
+    },
+    "Calendar": {
+      "cardMode": "column"
+    },
+    "StatsPanel": {
+      "cardMode": "column",
+      "viewport": "1100x800"
+    },
+    "Logo": {
+      "cardMode": "column"
+    },
+    "Loading": {
+      "cardMode": "column"
+    },
+    "PaceScale": {
+      "cardMode": "column"
+    },
+    "RunItem": {
+      "cardMode": "column"
+    },
+    "SplitsChart": {
+      "cardMode": "column"
+    },
+    "Card": {
+      "cardMode": "column"
+    },
+    "Panel": {
+      "cardMode": "column"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

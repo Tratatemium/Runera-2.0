@@ -1,0 +1,9 @@
+/* Runera fonts. In the app, next/font/google sets --font-outfit and
+   --font-barlow on <html>; outside Next we load the same families from
+   Google Fonts and define those variables ourselves. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600&display=swap");
+
+:root {
+  --font-outfit: "Outfit", system-ui, sans-serif;
+  --font-barlow: "Barlow Condensed", "Outfit", system-ui, sans-serif;
+}
