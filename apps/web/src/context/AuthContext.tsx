@@ -2,7 +2,7 @@
 
 import type { AuthContextValue, UserState } from "@runera/shared";
 
-import merge from "lodash/merge";
+import mergeWith from "lodash/mergeWith";
 
 import {
   createContext,
@@ -14,6 +14,11 @@ import {
   useMemo,
 } from "react";
 import { AppError } from "@/errors/errors";
+
+// lodash merges arrays by index, which would keep items the user has removed
+function replaceArrays(_current: unknown, update: unknown) {
+  return Array.isArray(update) ? update : undefined;
+}
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -27,7 +32,9 @@ function AuthProvider({ children }: AuthProviderProps) {
   const loginUser = useCallback((user: UserState) => setUser(user), []);
   const logoutUser = useCallback(() => setUser(null), []);
   const updateUser = useCallback((updates: Partial<UserState>) => {
-    setUser((prev) => (prev ? merge({}, prev, updates) : prev));
+    setUser((prev) =>
+      prev ? mergeWith({}, prev, updates, replaceArrays) : prev,
+    );
   }, []);
 
   useEffect(() => {
