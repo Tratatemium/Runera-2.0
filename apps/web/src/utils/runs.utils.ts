@@ -14,12 +14,11 @@ import type { Icon } from "@/components/icons/icons";
 import { assertAllowed } from "@runera/shared";
 import {
   formatDuration,
-  normalizeDate,
   normalizeFormValue,
   toLocalDateTimeInput,
 } from "./normalize.utils";
 
-import { getScaleColor } from "./general.utils";
+import { getScaleColor, toDateOnlyString } from "./general.utils";
 import { inputFields } from "@/config/inputFields";
 import { icons } from "@/components/icons/icons";
 
@@ -27,7 +26,8 @@ function normalizeRun(run: RunApi): Run {
   const { createdAt: _, updatedAt: __, ...rest } = run;
   return {
     ...rest,
-    date: normalizeDate(run.date),
+    // local day; the API's date is the UTC day
+    date: toDateOnlyString(new Date(run.startTime)),
 
     formattedDuration: formatDuration(run.durationSec, "compact"),
     distanceKm: Math.round(run.distanceMeters / 10) / 100,
