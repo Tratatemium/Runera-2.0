@@ -16,7 +16,7 @@ import {
   formatDuration,
   normalizeDate,
   normalizeFormValue,
-  normalizeTime,
+  toLocalDateTimeInput,
 } from "./normalize.utils";
 
 import { getScaleColor } from "./general.utils";
@@ -27,7 +27,6 @@ function normalizeRun(run: RunApi): Run {
   const { createdAt: _, updatedAt: __, ...rest } = run;
   return {
     ...rest,
-    startTime: normalizeTime(run.startTime),
     date: normalizeDate(run.date),
 
     formattedDuration: formatDuration(run.durationSec, "compact"),
@@ -73,6 +72,7 @@ function prepareRunStateValues(run: Run) {
   const updated = {
     ...run,
     ...splitDuration(run.durationSec),
+    startTime: toLocalDateTimeInput(run.startTime),
   };
   return Object.fromEntries(
     Object.entries(updated).map(([k, v]) => [k, normalizeFormValue(v)]),

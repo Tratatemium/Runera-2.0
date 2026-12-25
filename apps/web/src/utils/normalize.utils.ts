@@ -1,5 +1,7 @@
 import type { InputFieldConfig } from "@runera/shared";
 
+import { toDateOnlyString } from "./general.utils";
+
 /* ────────────────────────────── */
 /* helpers                        */
 /* ────────────────────────────── */
@@ -25,9 +27,13 @@ function normalizeDate(dateString: string) {
   return date.toISOString().slice(0, 10);
 }
 
-function normalizeTime(dateString: string) {
+// Formats a UTC timestamp as local "YYYY-MM-DDTHH:mm:ss" for datetime-local inputs
+function toLocalDateTimeInput(dateString: string) {
   const date = new Date(dateString);
-  return date.toISOString().slice(0, 19);
+  const time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+  return `${toDateOnlyString(date)}T${time}`;
 }
 
 function formatDuration(
@@ -127,7 +133,7 @@ export {
   normalizeFormValue,
   clampNumber,
   normalizeDate,
-  normalizeTime,
+  toLocalDateTimeInput,
   formatDuration,
   formatDistance,
   formatPace,
