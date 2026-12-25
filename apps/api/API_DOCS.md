@@ -528,6 +528,7 @@ Create a new run.
 
 ```json
 {
+  "runType": "base",
   "startTime": "2026-01-30T08:00:00.000Z",
   "durationSec": 1800,
   "distanceMeters": 5000,
@@ -538,10 +539,12 @@ Create a new run.
 }
 ```
 
-**Required**: `startTime`, `durationSec`, `distanceMeters`  
+**Required**: `runType`, `startTime`, `durationSec`, `distanceMeters`  
 **Optional**: `title`, `notes`, `perceivedEffort` (integer 1–10), `weather`
 
 > `startTime` must be an ISO 8601 UTC timestamp with a `Z` suffix (e.g. `2026-01-30T08:00:00.000Z`). Offset formats such as `+02:00` are rejected.
+
+**`runType` enum values**: `base`, `recovery`, `tempo`, `longRun`, `interval`, `race`
 
 **`weather` enum values**: `sunny`, `partlyCloudy`, `cloudy`, `rain`, `snow`, `windy`, `hot`, `cold`
 
@@ -614,7 +617,7 @@ Get all runs for the authenticated user.
 
 ### GET /runs/:id
 
-Get run by ID.
+Get run by ID. No authentication required.
 
 **URL Parameters**
 
@@ -650,7 +653,7 @@ Get run by ID.
 
 ### PATCH /runs/:id
 
-Update run (owner or admin only). All fields optional; at least one required.
+Update run (owner or admin only). Include at least one of `runType`, `startTime`, `durationSec` or `distanceMeters`. A body with only other fields is rejected with `400`.
 
 **Request Body**
 

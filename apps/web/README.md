@@ -21,7 +21,7 @@ Live: https://runera.vercel.app/
 
 ## Setup
 
-> From the monorepo root, dependencies are managed with pnpm workspaces. Run setup from the root unless working on this app in isolation.
+> Run all commands from the monorepo root. The [root README](../../README.md) covers the full setup, including the API.
 
 1. Install dependencies (from monorepo root):
    ```bash
@@ -29,20 +29,17 @@ Live: https://runera.vercel.app/
    ```
 2. Create a `.env.local` file in `apps/web/`:
    ```env
-   NEXT_PUBLIC_API_BASE_URL=https://runners-api-lac.vercel.app/api/v1
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
    ```
 3. Start the dev server:
    ```bash
    pnpm dev:web
    ```
-   Or from within `apps/web/`:
-   ```bash
-   pnpm dev
-   ```
 
 ## Scripts
 
-- `pnpm dev` — Start development server (http://localhost:3000)
-- `pnpm build` — Build for production
-- `pnpm start` — Start production server
-- `pnpm lint` — Run ESLint
+Run from the repo root:
+
+- `pnpm dev:web`: start the development server (http://localhost:3000)
+- `pnpm --filter @runera/web lint`: run ESLint
+- `pnpm --filter @runera/web build`: build for production (currently fails; see [Known issues](../../docs/ARCHITECTURE.md#known-issues))

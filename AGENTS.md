@@ -1,57 +1,75 @@
 # AGENTS.md
 
-Instructions for AI coding agents working in this repo. For a human-facing overview, see [README.md](README.md).
+Instructions for AI coding agents. Each app has its own file with more specific rules. Read the one for the app you're changing:
 
-This file holds guidance shared across the monorepo. Each app has its own AGENTS.md with its commands, checks and conventions. Read the one for the app you're changing:
+- [apps/api/AGENTS.md](apps/api/AGENTS.md)
+- [apps/web/AGENTS.md](apps/web/AGENTS.md): includes a warning about breaking changes in this Next.js version
 
-- [apps/api/AGENTS.md](apps/api/AGENTS.md): Express API
-- [apps/web/AGENTS.md](apps/web/AGENTS.md): Next.js frontend. It includes a warning that this Next.js version has breaking changes, so read it before writing web code.
+## Repo map
 
-## Project
+| Path | Contents |
+| --- | --- |
+| `apps/api/src/` | Express 5 API: `routers`, `middleware`, `controllers`, `services`, `repositories`, `models` |
+| `apps/api/test/` | Jest and Supertest suites, fixtures and helpers |
+| `apps/web/src/app/` | Next.js 16 App Router pages. Everything in `user/` requires login. |
+| `apps/web/src/components/` | `ui` (shared components), `runs`, `user`, `auth`, `layout`, `program`, `icons` |
+| `apps/web/src/{context,hooks,api}/` | Client state, actions, HTTP calls |
+| `apps/web/src/styles/variables.css` | Design tokens |
+| `packages/shared/` | `@runera/shared`: types used by both apps |
+| `.design-sync/` | Setup for the published design system |
+| `docs/` | Architecture and design system guides |
 
-Runera is a running tracker in a pnpm monorepo:
+Ignore generated folders: `ds-bundle/`, `.ds-sync/`, `dist/`, `.next/`.
 
-- `apps/api`: Express 5 + MongoDB (Mongoose) REST API, TypeScript ESM, deployed to Vercel as a serverless function.
-- `apps/web`: Next.js 16 (App Router) + React 19 frontend with CSS Modules, deployed to Vercel.
-- `packages/shared`: `@runera/shared`, the request/response and domain types used by both apps.
+## Read before you start
 
-## Workspace commands
+- Data flow, state or endpoints: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Any UI change: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
+- Something looks broken: check [Known issues](docs/ARCHITECTURE.md#known-issues) first
+- Setup and env files: [README.md](README.md#set-up)
 
-Run from the repo root. Use pnpm (v11), never npm or yarn.
+## Commands
+
+Run everything from the repo root with pnpm 11, never npm or yarn. Don't run `pnpm` inside `apps/web`: its nested workspace file can make the command fail.
 
 ```bash
-pnpm install       # install all workspaces
-pnpm dev           # api + web in parallel
-pnpm build         # build every package
+pnpm install
+pnpm dev                                     # API and web app
+pnpm test:api                                # needs TOKEN_KEY, set in apps/api/.env or the shell
+pnpm --filter @runera/web lint
+pnpm --filter @runera/web exec tsc --noEmit  # web type check
+pnpm --filter @runera/api build              # API type check, writes dist/
 ```
 
-To run a script in one package, use `pnpm --filter @runera/api <script>` or `pnpm --filter @runera/web <script>`. App-specific commands are in each app's AGENTS.md.
+## Validate your change
 
-## Environment
+| Changed | Run |
+| --- | --- |
+| API | `pnpm test:api` and the API build |
+| Web | Lint, type check, and a check of the page in a browser with the API running |
+| `packages/shared` | All of the above |
+| Docs only | Check links and commands |
 
-Each app has its own env file, described in its AGENTS.md:
+There are no web tests. Some checks already fail, as of 2026-12-25:
 
-- `apps/api/.env`
-- `apps/web/.env.local`
+- API build: 2 errors, both in `packages/shared/index.ts`
+- Web type check: 2 errors, both in `RunFormPage.tsx`
+- `pnpm build`: fails because of the errors above
+- Lint: 0 errors, 22 warnings
 
-Never commit env files or print their values.
+Don't add to these. If a check fails, report whether the failure was there before your change. The web type check needs files that `pnpm dev` generates, so start the dev server once after a fresh clone.
 
-## Shared types (`packages/shared`)
+## Conventions
 
-- When an API request or response shape changes, update `packages/shared` first, then the API, then the web app.
-- Export new types from `packages/shared/index.ts`.
-- The package has no build step. Both apps consume the TypeScript source directly.
-- After changing shared types, run the checks for both apps.
-
-## Cross-app changes
-
-- A change to an API contract usually touches all three packages. Keep them in one branch and PR.
-- Keep the docs in step with the code:
-  - `README.md` and `apps/api/README.md` for setup and features.
-  - `apps/api/API_DOCS.md` for endpoints.
+- **Shared types first.** When a request or response changes, update `packages/shared`, then the API, then the web app, in one branch. Export new types from `packages/shared/index.ts`. Don't use the old copies in `apps/web/src/types/`.
+- **Relative imports** in `packages/shared` and `apps/api` need the `.js` extension.
+- **Reuse** existing components and tokens before adding new ones.
+- **Dates.** The API stores UTC. Convert deliberately when showing or editing local time.
+- **Secrets.** Never commit env files or print their values. Anything named `NEXT_PUBLIC_` is visible to users.
+- **Docs.** Update the matching doc with the code: endpoints in `apps/api/API_DOCS.md`, structure and known issues in `docs/ARCHITECTURE.md`, components and tokens in `docs/DESIGN_SYSTEM.md`.
 
 ## Git
 
 - Work on a branch (`feat/...`, `fix/...`, `docs/...`), never directly on `main`.
-- Changes land through pull requests, which are squash-merged.
-- Commit messages are short and imperative, with a conventional prefix such as `feat:`, `fix:` or `docs:`.
+- Changes land through squash-merged pull requests.
+- Use short, imperative commit messages with a prefix, such as `fix: keep run start time on edit`.

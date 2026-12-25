@@ -16,8 +16,8 @@ From `apps/api/`, the same scripts are `pnpm dev`, `pnpm test` and `pnpm build`.
 
 ## Checks before finishing
 
-- `pnpm test:api` passes. The tests need no database or `.env`.
-- `pnpm --filter @runera/api build` compiles without type errors.
+- `pnpm test:api` passes. The tests need no database, but they do need `TOKEN_KEY`, from `apps/api/.env` or the shell.
+- `pnpm --filter @runera/api build` adds no new type errors. The errors that already exist are listed in the [root AGENTS.md](../../AGENTS.md#validate-your-change).
 
 ## Environment
 
@@ -48,5 +48,5 @@ Locally, use a port other than 3000. The web app runs on 3000, and CORS (`src/ap
 
 ## Gotchas
 
-- `pnpm start` runs `dist/index.js`, the serverless handler, which doesn't listen on a port. To run the compiled server locally, use `node dist/server.js`.
+- `pnpm start` runs `dist/index.js`, the serverless handler, which doesn't listen on a port. `node dist/server.js` is meant to run the compiled server locally, but currently fails because `@runera/shared` has no compiled output. Use `pnpm dev:api`.
 - Jest maps `@runera/shared` straight to `packages/shared/index.ts` (see `jest.moduleNameMapper` in `package.json`).
