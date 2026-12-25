@@ -10,6 +10,7 @@ import { useState } from "react";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 import { Button } from "@/components/ui";
+import { formatLabel } from "@/utils/normalize.utils";
 
 import styles from "./Program.module.css";
 
@@ -224,13 +225,24 @@ function Program({ data }: ProgramProps) {
   const [program, setProgram] = useState<TrainingProgram | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shareHealth, setShareHealth] = useState(false);
+
+  const healthDetails = [
+    ...(data.healthConsiderations?.items ?? []).map(formatLabel),
+    data.healthConsiderations?.notes?.trim(),
+  ].filter(Boolean);
 
   async function handleGenerate() {
     setIsLoading(true);
     setError(null);
 
     try {
-      const generatedProgram = await getTrainingProgram(data);
+      const generatedProgram = await getTrainingProgram({
+        ...data,
+        healthConsiderations: shareHealth
+          ? data.healthConsiderations
+          : undefined,
+      });
       setProgram(generatedProgram);
     } catch (err) {
       setError(
@@ -274,12 +286,20 @@ function Program({ data }: ProgramProps) {
             {data.profile.runningExperience && (
               <span>Experience: {data.profile.runningExperience}</span>
             )}
-            {data.healthConsiderations && (
-              <span>
-                Health notes: {data.healthConsiderations.items.length || "None"}
-              </span>
-            )}
           </div>
+          {healthDetails.length > 0 && (
+            <label className={styles.healthConsent}>
+              <input
+                type="checkbox"
+                checked={shareHealth}
+                onChange={(e) => setShareHealth(e.target.checked)}
+              />
+              <span>
+                Send my health information to Google Gemini to adapt the plan:{" "}
+                {healthDetails.join(", ")}
+              </span>
+            </label>
+          )}
         </section>
       )}
       <Button
