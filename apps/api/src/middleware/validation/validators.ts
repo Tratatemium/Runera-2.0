@@ -1,7 +1,7 @@
 import type { Request } from "express";
 
 import { ValidationError } from "../../errors/errors.js";
-import { assertAllowed } from "@runera/shared";
+import { assertAllowed } from "../../utils/general.utils.js";
 
 /* ================================================================================================= */
 /*  HELPER FUNCTIONS                                                                                 */

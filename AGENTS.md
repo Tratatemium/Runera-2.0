@@ -50,19 +50,13 @@ pnpm --filter @runera/api build              # API type check, writes dist/
 | `packages/shared` | All of the above |
 | Docs only | Check links and commands |
 
-There are no web tests. Some checks already fail, as of 2026-12-25:
-
-- API build: 2 errors, both in `packages/shared/index.ts`
-- Web type check: 2 errors, both in `RunFormPage.tsx`
-- `pnpm build`: fails because of the errors above
-- Lint: 0 errors, 22 warnings
-
-Don't add to these. If a check fails, report whether the failure was there before your change. The web type check needs files that `pnpm dev` generates, so start the dev server once after a fresh clone.
+There are no web tests. As of 2026-12-25, every check passes. Lint reports 22 warnings; don't add to them. The web build sometimes fails with `next/font/google queries have exactly one entry`; delete `apps/web/.next` and run it again. If a check fails, report whether the failure was there before your change. The web type check needs files that `pnpm dev` generates, so start the dev server once after a fresh clone.
 
 ## Conventions
 
 - **Shared types first.** When a request or response changes, update `packages/shared`, then the API, then the web app, in one branch. Export new types from `packages/shared/index.ts`. Don't use the old copies in `apps/web/src/types/`.
-- **Relative imports** in `packages/shared` and `apps/api` need the `.js` extension.
+- **Relative imports** in `apps/api` and type imports in `packages/shared` use the `.js` extension. Value exports in `packages/shared/index.ts` need `.ts`, because Turbopack can't resolve `.js` to a `.ts` file.
+- **Shared values.** The API may import only types from `@runera/shared`. The package isn't compiled, so importing a value breaks the compiled API.
 - **Reuse** existing components and tokens before adding new ones.
 - **Dates.** The API stores UTC. Convert deliberately when showing or editing local time.
 - **Secrets.** Never commit env files or print their values. Anything named `NEXT_PUBLIC_` is visible to users.

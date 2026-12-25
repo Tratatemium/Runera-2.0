@@ -8,6 +8,18 @@ import type {
 
 import { startOfWeek, endOfWeek, startOfYear, endOfYear } from "date-fns";
 
+// Local copy: @runera/shared has no compiled output, so import only types from it
+function assertAllowed<const A extends readonly unknown[]>(
+  value: unknown,
+  valueName: string,
+  allowed: A,
+): asserts value is A[number] {
+  if (!allowed.includes(value))
+    throw new Error(
+      `${valueName} must be one of: "${allowed.join(", ")}", got: "${value}"`,
+    );
+}
+
 function getStartOfDay(date: string) {
   const d = new Date(date);
   d.setUTCHours(0, 0, 0, 0);
@@ -77,6 +89,7 @@ function normalizeStats(rawStats: AggregatedStats): UserStatsResponse {
 }
 
 export {
+  assertAllowed,
   getStartOfDay,
   getIdFromRequestParams,
   getTimeIntervals,

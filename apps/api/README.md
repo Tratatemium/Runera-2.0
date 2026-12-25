@@ -61,7 +61,7 @@ From `apps/api/`:
 | `pnpm build` | Compile TypeScript to `dist/`                            |
 | `pnpm start` | Run `dist/index.js` (the serverless handler; see below)  |
 
-> `dist/index.js` exports a request handler for Vercel and doesn't open a port. `node dist/server.js` is meant to run the compiled server, but currently fails because `@runera/shared` has no compiled output. Use `pnpm dev:api` locally; see [Known issues](../../docs/ARCHITECTURE.md#known-issues).
+> `dist/index.js` exports a request handler for Vercel and doesn't open a port. To run the compiled server locally, use `node dist/server.js` with `NODE_ENV=development`, so the browser keeps the session cookie on `http://localhost`.
 
 ## Entry Points
 

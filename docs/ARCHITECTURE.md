@@ -2,7 +2,7 @@
 
 How Runera is put together, how the main flows run, and what is known to be broken or unfinished. For setup, see the [README](../README.md). For UI work, see the [design system guide](DESIGN_SYSTEM.md).
 
-Status notes were checked against commit `84826bf` on 2026-12-25 and updated for the fixes merged in `2701f67`. Remove an entry from [Known issues](#known-issues) when you fix it.
+Status notes were checked against commit `84826bf` on 2026-12-25 and updated for later fixes. Remove an entry from [Known issues](#known-issues) when you fix it.
 
 ## Overview
 
@@ -65,7 +65,7 @@ A request passes through these layers:
 router → validation → checkAuth → checkPermissions → controller → service → repository → model
 ```
 
-- `src/app.ts` builds the Express app. `src/server.ts` runs it locally, and `src/index.ts` exports a handler for Vercel.
+- `src/app.ts` builds the Express app. `src/server.ts` runs it locally, and `src/index.ts` exports a handler for Vercel. The compiled API uses only types from `@runera/shared`, which isn't compiled.
 - `checkAuth` verifies the JWT from the `token` cookie, then compares its `accessTokenVersion` with the stored user. Raising the stored version revokes every older token.
 - Tokens and the cookie last one hour, with no refresh.
 - `error.middleware.ts` turns thrown errors into `{ error: { name, message, field? } }`.
@@ -120,9 +120,7 @@ These were reproduced by running the project locally.
 
 | Issue | Where |
 | --- | --- |
-| **The API build fails.** Two imports in `packages/shared/index.ts` lack the `.js` extension. | `packages/shared/index.ts` lines 35 and 59 |
-| **The compiled API doesn't start.** `node dist/server.js` can't load `@runera/shared`, because the package contains only TypeScript and has no entry point. Development mode isn't affected. | `packages/shared/package.json`, `validators.ts` |
-| **The web build fails its type check.** `FormRadio` requires `variant`, but the run form doesn't pass it. | `RunFormPage.tsx` lines 142 and 182 |
+| **The web build fails at random** with `next/font/google queries have exactly one entry`. Google Fonts sometimes returns `/l/font?kit=…&skey=…` URLs (5 of 80 test requests), which this Next.js version can't parse. The bad response can be cached, so delete `apps/web/.next` and build again. Self-hosting the fonts would avoid it. | `app/layout.tsx` |
 | **A partly filled profile can't be saved.** Empty names and unselected options are sent as `""`, which the API rejects. | `app/user/edit-profile`, API `users.validation.ts` |
 | **Deleting a run from its detail page opens the 404 page.** The delete itself works. | `RunItemFull.tsx` |
 | **Any run can be read without logging in** by anyone who has its ID, including notes. It's unclear whether this is intended. | `GET /runs/:id` in `runs.router.ts` |
@@ -138,7 +136,6 @@ These are visible in the source but weren't reproduced.
 - `PATCH /users/me/running-profile` replaces `runningPreferences` and `health` as whole objects. Send the full object.
 - Week and year ranges use the server's time zone, while the API's run dates use UTC days.
 - Personal record cards show the API's UTC day, so a record set near midnight can show a different day than the run itself.
-- `date-fns` is imported by API runtime code but listed in `devDependencies`, so a production-only install would miss it.
 - Failed logins are not limited. The fields exist on the user model, but nothing updates them.
 
 ### Unfinished
@@ -154,5 +151,5 @@ These are visible in the source but weren't reproduced.
 ### Not confirmed
 
 - **Deployment.** On 2026-12-25, `https://runera.vercel.app` served an older React build, not this Next.js app. At `https://runners-api-lac.vercel.app`, `/` worked, but `/health` and `/api/v1/users/me` returned 500. The Vercel project settings and logs weren't available, so the cause is unknown.
-- **API deployment path.** `vercel.json` points to `/api/index.js`, but no such file is in the repo and the build writes to `dist/`. This may depend on Vercel settings. Whether the compiled API failure above also affects the deployment is unknown.
+- **API deployment path.** `vercel.json` points to `/api/index.js`, but no such file is in the repo and the build writes to `dist/`. This may depend on Vercel settings.
 - **Training program output.** Requests were only tested with a stubbed response. Nothing was sent to Gemini.

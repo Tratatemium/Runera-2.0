@@ -29,7 +29,7 @@ Run these from the repo root. `pnpm` can fail inside `apps/web/` because of the 
 There is no web test suite. Before finishing:
 
 - `pnpm --filter @runera/web lint` passes.
-- `pnpm --filter @runera/web exec tsc --noEmit` adds no new errors. The production build currently fails; see the [root AGENTS.md](../../AGENTS.md#validate-your-change).
+- `pnpm --filter @runera/web build` succeeds. It includes the type check. For the random Google Fonts failure, see the [root AGENTS.md](../../AGENTS.md#validate-your-change).
 - For UI changes, check the page in the browser against a running API.
 
 ## Environment
