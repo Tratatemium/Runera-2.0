@@ -19,6 +19,7 @@ const mapUserResponseToState = (data: UserResponse): UserState => ({
   },
   stats: nullUserStats,
   runningPreferences: data.userData.runningPreferences,
+  health: data.userData.health,
   role: data.userData.role,
 });
 
