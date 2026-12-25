@@ -32,7 +32,8 @@ export type {
   UpdateRunningProfileResponse,
   UserStatsResponse,
 } from "./types/users/users.responses.js";
-export { nullUserStats } from "./types/users/users.responses";
+// Value exports need the real .ts extension: Turbopack does not map .js to .ts
+export { nullUserStats } from "./types/users/users.responses.ts";
 
 export type { ApiResponse } from "./types/api.types.js";
 export type {
@@ -56,4 +57,4 @@ export type {
 /*  UTILS                                                                                            */
 /* ================================================================================================= */
 
-export { hasKey, assertAllowed } from "./utils/general.utils";
+export { hasKey, assertAllowed } from "./utils/general.utils.ts";

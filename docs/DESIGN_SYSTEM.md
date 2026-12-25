@@ -98,7 +98,6 @@ Run components (`RunItem`, `RunItemFull`, `PaceScale`, `SplitsChart` and others)
 
 The published base tokens match `variables.css`, and its component list matches the sync config. Differences:
 
-- **`FormRadio`**: the published version requires `variant` and uses `withIcon` for run type and weather. The run form omits it, which breaks the type check. It looks the same because `withIcon` has no styles yet.
 - **Hand-built controls**: the published guide says to use the provided components. These don't:
   - `edit-running-profile`: all inputs, choices and the "Flexible" toggle
   - `training-program`: goal, dates and the submit button

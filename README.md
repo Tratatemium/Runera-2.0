@@ -10,7 +10,7 @@ The project is a pnpm monorepo:
 | [`apps/api`](apps/api) | Express 5 REST API with MongoDB |
 | [`packages/shared`](packages/shared) | TypeScript types shared by both apps |
 
-> **Current status:** the app runs locally in development mode, but `pnpm build` fails for both apps. Account editing and run splits are unfinished. See [Known issues](docs/ARCHITECTURE.md#known-issues).
+> **Current status:** the app runs locally and both apps build. Account editing and run splits are unfinished. See [Known issues](docs/ARCHITECTURE.md#known-issues).
 
 ## Set up
 
@@ -67,7 +67,7 @@ Run these from the repo root. `pnpm` commands can fail inside `apps/web`.
 | `pnpm dev:api` / `pnpm dev:web` | Starts one of them | Works |
 | `pnpm test:api` | Runs the API tests. Needs `TOKEN_KEY`, but no database. | 264 tests pass |
 | `pnpm --filter @runera/web lint` | Lints the web app | Passes with 22 warnings |
-| `pnpm build` | Builds both apps | [Fails](docs/ARCHITECTURE.md#known-issues) |
+| `pnpm build` | Builds both apps. Needs internet access for Google Fonts. | Works, but can [fail at random](docs/ARCHITECTURE.md#known-issues); run it again |
 
 ## Documentation
 

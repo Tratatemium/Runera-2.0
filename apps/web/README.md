@@ -42,4 +42,4 @@ Run from the repo root:
 
 - `pnpm dev:web`: start the development server (http://localhost:3000)
 - `pnpm --filter @runera/web lint`: run ESLint
-- `pnpm --filter @runera/web build`: build for production (currently fails; see [Known issues](../../docs/ARCHITECTURE.md#known-issues))
+- `pnpm --filter @runera/web build`: build for production (can fail at random; see [Known issues](../../docs/ARCHITECTURE.md#known-issues))

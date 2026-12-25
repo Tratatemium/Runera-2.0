@@ -140,6 +140,7 @@ function RunFormPage({ runId }: Props) {
           />
 
           <FormRadio
+            variant="withIcon"
             label="Run Type *"
             name="runType"
             fieldsArray={runTypeFields}
@@ -180,6 +181,7 @@ function RunFormPage({ runId }: Props) {
           />
 
           <FormRadio
+            variant="withIcon"
             label="Weather"
             name="weather"
             fieldsArray={weatherFields}
