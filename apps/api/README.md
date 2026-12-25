@@ -61,7 +61,7 @@ From `apps/api/`:
 | `pnpm build` | Compile TypeScript to `dist/`                            |
 | `pnpm start` | Run `dist/index.js` (the serverless handler; see below)  |
 
-> `dist/index.js` exports a request handler for Vercel and doesn't open a port. To run the compiled server locally, use `node dist/server.js`.
+> `dist/index.js` exports a request handler for Vercel and doesn't open a port. `node dist/server.js` is meant to run the compiled server, but currently fails because `@runera/shared` has no compiled output. Use `pnpm dev:api` locally; see [Known issues](../../docs/ARCHITECTURE.md#known-issues).
 
 ## Entry Points
 
@@ -134,7 +134,7 @@ src/
 pnpm test:api
 ```
 
-Tests run against MongoDB Memory Server, so no database setup is needed. The suites live in `test/__tests__/`:
+Tests run against MongoDB Memory Server, so no database setup is needed. They do need `TOKEN_KEY`, from `.env` or the shell. The suites live in `test/__tests__/`:
 
 - **auth**: signup, login, session handling
 - **runs**: create, read, update, delete

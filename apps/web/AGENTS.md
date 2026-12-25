@@ -22,21 +22,21 @@ pnpm --filter @runera/web lint     # ESLint (next core-web-vitals + typescript)
 pnpm --filter @runera/web build    # next build, which includes the type check
 ```
 
-From `apps/web/`, the same scripts are `pnpm dev`, `pnpm lint`, `pnpm build` and `pnpm start`.
+Run these from the repo root. `pnpm` can fail inside `apps/web/` because of the nested `pnpm-workspace.yaml`.
 
 ## Checks before finishing
 
 There is no web test suite. Before finishing:
 
 - `pnpm --filter @runera/web lint` passes.
-- `pnpm --filter @runera/web build` succeeds.
+- `pnpm --filter @runera/web exec tsc --noEmit` adds no new errors. The production build currently fails; see the [root AGENTS.md](../../AGENTS.md#validate-your-change).
 - For UI changes, check the page in the browser against a running API.
 
 ## Environment
 
 `apps/web/.env.local`:
 
-- `NEXT_PUBLIC_API_BASE_URL` is required. `config/appConfig.ts` throws without it. Use a local API (`http://localhost:<PORT>/api/v1`) or the deployed one (`https://runners-api-lac.vercel.app/api/v1`).
+- `NEXT_PUBLIC_API_BASE_URL` is required. `config/appConfig.ts` throws without it. Use a local API (`http://localhost:<PORT>/api/v1`). The deployed API returned errors when checked on 2026-12-25.
 - `NEXT_PUBLIC_GEMINI_API_KEY` enables the training program page.
 
 Keep the dev server on port 3000. The API's CORS only allows that local origin.
@@ -46,7 +46,7 @@ Keep the dev server on port 3000. The API's CORS only allows that local origin.
 - **Imports.** Use the `@/` alias for `src/*` and `@runera/shared` for types shared with the API.
 - **Routing.** Pages use the App Router in `app/`. Everything under `app/user/*` is wrapped in `RequireAuth` by `app/user/layout.tsx`.
 - **Components.** Each lives in `components/<area>/<Name>/<Name>.tsx` with a sibling `<Name>.module.css`, and is re-exported from that area's `index.ts` barrel. Use the existing primitives in `components/ui` (Button, Card, Panel, Dialog, FormField and so on) before adding new ones.
-- **Styling.** CSS Modules plus the design tokens in `styles/variables.css`. No Tailwind or CSS-in-JS. Follow [DESIGN.md](DESIGN.md), which is mobile-first.
+- **Styling.** CSS Modules plus the design tokens in `styles/variables.css`. No Tailwind or CSS-in-JS. Follow the [design system guide](../../docs/DESIGN_SYSTEM.md). [DESIGN.md](DESIGN.md) is the original design brief and is partly out of date.
 - **Data access.**
   - All HTTP goes through `api/client.ts` (`apiRequest`, which sends cookies), with the per-area wrappers in `api/*.api.ts`.
   - Endpoint paths live in `config/apiConfig.ts`. Don't hardcode URLs.

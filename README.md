@@ -1,138 +1,82 @@
 # Runera 2.0
 
-Runera is a running tracker: log runs, see your progress on a dashboard and calendar, and generate an AI training program from your profile and recent runs.
+Runera is a running tracker. Log runs, follow your progress on a dashboard and calendar, and generate an AI training program from your profile and recent runs.
 
-This is a pnpm monorepo with an Express + MongoDB REST API, a Next.js frontend, and a shared TypeScript types package.
+The project is a pnpm monorepo:
 
-Live: https://runera.vercel.app/
+| Package | What it is |
+| --- | --- |
+| [`apps/web`](apps/web) | Next.js 16 and React 19 frontend |
+| [`apps/api`](apps/api) | Express 5 REST API with MongoDB |
+| [`packages/shared`](packages/shared) | TypeScript types shared by both apps |
 
-## Features
+> **Current status:** the app runs locally in development mode, but `pnpm build` fails for both apps. Account editing and run splits are unfinished. See [Known issues](docs/ARCHITECTURE.md#known-issues).
 
-- **Accounts**: sign up, log in, log out, and "log out everywhere". Auth uses a JWT in an HTTP-only cookie, with token versioning so sessions can be revoked.
-- **Run logging**: create, view, edit and delete runs. Each run has a type (base, recovery, tempo, long run, interval, race), distance, duration, perceived effort (1–10), weather, title and notes. The API computes pace and date on write.
-- **Dashboard**: stats panel (total runs, time, distance), a calendar of runs with per-day details, and the run list.
-- **Run details**: pace scale, effort circle and a splits chart.
-- **Profiles**: personal profile (name, date of birth, height, weight, gender, experience), running profile (available days, max run length, runs per week, long-run day, preferred run types, health considerations), and account settings (email, username, password, all requiring the current password).
-- **AI training program**: enter a goal and a date range, and Google Gemini builds a week-by-week plan from your profile, preferences and last 10 runs.
-- **Admin**: `user` / `admin` roles. Admins can list and read all users.
+## Set up
 
-## Packages
+You need:
 
-| Package                              | Description                                            |
-| ------------------------------------ | ------------------------------------------------------ |
-| [`apps/api`](apps/api)               | Express 5 REST API with MongoDB (Mongoose), deployable to Vercel |
-| [`apps/web`](apps/web)               | Next.js 16 / React 19 frontend                          |
-| [`packages/shared`](packages/shared) | `@runera/shared`: request/response and domain types, plus shared utils |
+- Node.js 20.9 or later (checked with 24.18)
+- pnpm 11.18 or later in the 11.x series
+- A MongoDB instance, either local or Atlas
+- A Google Gemini API key, only for the training program
 
-## Tech Stack
+1. Install dependencies from the repo root:
 
-- **Package manager**: pnpm workspaces (pnpm 11)
-- **API**: Node.js, Express 5, MongoDB + Mongoose, JWT (`jsonwebtoken`), bcrypt, `serverless-http`
-- **Web**: Next.js 16 (App Router), React 19, TypeScript, CSS Modules, Recharts, react-day-picker, react-icons, `@google/genai`
-- **Testing**: Jest, Supertest, MongoDB Memory Server
+   ```bash
+   pnpm install
+   ```
 
-## Getting Started
+2. Create `apps/api/.env`. All three values are required:
 
-### Prerequisites
+   ```env
+   PORT=4000
+   MONGO_URI=mongodb://localhost:27017
+   TOKEN_KEY=any-long-random-string
+   ```
 
-- Node.js 20+
-- pnpm 11+
-- A MongoDB instance (local or Atlas) for running the API
-- A Google Gemini API key, if you want the training program feature
+   The API always uses the database `runners-app`, even if the URI names another one.
 
-### Install
+3. Create `apps/web/.env.local`:
+
+   ```env
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
+   # Optional, for the training program:
+   NEXT_PUBLIC_GEMINI_API_KEY=your-key
+   ```
+
+   The Gemini key is included in the browser code, so anyone using the site can read it. Use a restricted key.
+
+## Run
 
 ```bash
-pnpm install
+pnpm dev
 ```
 
-### Environment variables
+Open http://localhost:3000 and sign up. To check the API, open http://localhost:4000/health, which should report `"DBConnection":"connected"`.
 
-**`apps/api/.env`**
+Keep the web app on port 3000. It is the only local address the API accepts requests from.
 
-```env
-PORT=4000
-MONGO_URI=mongodb://localhost:27017/runners-db
-TOKEN_KEY=your-secret-jwt-key-here
-```
+## Commands
 
-All three are required. The API won't start without them.
+Run these from the repo root. `pnpm` commands can fail inside `apps/web`.
 
-**`apps/web/.env.local`**
+| Command | What it does | Status on 2026-12-25 |
+| --- | --- | --- |
+| `pnpm dev` | Starts the API and web app | Works |
+| `pnpm dev:api` / `pnpm dev:web` | Starts one of them | Works |
+| `pnpm test:api` | Runs the API tests. Needs `TOKEN_KEY`, but no database. | 264 tests pass |
+| `pnpm --filter @runera/web lint` | Lints the web app | Passes with 22 warnings |
+| `pnpm build` | Builds both apps | [Fails](docs/ARCHITECTURE.md#known-issues) |
 
-```env
-# Local API, or the deployed one: https://runners-api-lac.vercel.app/api/v1
-NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
-# Optional: enables the AI training program page
-NEXT_PUBLIC_GEMINI_API_KEY=your-gemini-api-key
-```
+## Documentation
 
-> Next.js runs on port 3000 by default, so give the API a different `PORT` when running both locally.
->
-> `NEXT_PUBLIC_GEMINI_API_KEY` is bundled into the browser code. Use a restricted key.
-
-## Scripts
-
-Run from the monorepo root:
-
-| Command         | Description                        |
-| --------------- | ---------------------------------- |
-| `pnpm dev`      | Start API and web in parallel      |
-| `pnpm dev:api`  | Start the API only (`tsx watch`)   |
-| `pnpm dev:web`  | Start the web app only             |
-| `pnpm test:api` | Run the API test suite             |
-| `pnpm build`    | Build all packages                 |
-
-Lint the web app with `pnpm --filter @runera/web lint`.
-
-## Project Structure
-
-```
-apps/
-  api/
-    src/
-      routers/        Route definitions (auth, users, runs, health)
-      middleware/     Auth, permission guards, validation, error handling
-      controllers/    Request/response handling
-      services/       Business logic
-      repositories/   Database access
-      models/         Mongoose schemas (User, Run)
-      utils/          JWT, password, DB, response helpers
-      server.ts       Local server entry
-      index.ts        Serverless (Vercel) handler
-    test/             Jest + Supertest suites, fixtures and helpers
-  web/
-    src/
-      app/            App Router pages (landing, login, signup, user/*)
-      components/     UI kit, layout, auth, runs, calendar, stats, program
-      context/        Auth, runs and dialog providers
-      hooks/          Data and form hooks
-      api/            Fetch client and endpoint wrappers
-packages/
-  shared/             Types shared by api and web
-```
-
-## API Overview
-
-Base URL: `/api/v1` (health check at `/health`).
-
-| Area  | Endpoints |
-| ----- | --------- |
-| Auth  | `POST /auth/signup`, `/auth/login`, `/auth/logout`, `/auth/logoutAll` |
-| Me    | `GET /users/me`, `GET /users/me/stats`, `PATCH /users/me/profile`, `/users/me/running-profile`, `/users/me/account` |
-| Runs  | `POST /users/me/runs`, `GET /users/me/runs`, `GET / PATCH / DELETE /runs/:id` |
-| Admin | `GET /users`, `GET /users/:id` |
-
-Full reference: [apps/api/API_DOCS.md](apps/api/API_DOCS.md).
+- [Architecture](docs/ARCHITECTURE.md): structure, main flows and known issues
+- [Design system](docs/DESIGN_SYSTEM.md): components, tokens and design differences
+- [API reference](apps/api/API_DOCS.md) and [API README](apps/api/README.md)
+- [API tests](apps/api/test/TEST_DOCUMENTATION.md)
+- [AGENTS.md](AGENTS.md): instructions for AI coding agents
 
 ## Deployment
 
-Both apps are deployed on Vercel. The API runs as a serverless function: [`apps/api/vercel.json`](apps/api/vercel.json) rewrites every request to `api/index.js`, and [`src/index.ts`](apps/api/src/index.ts) connects to MongoDB on first request.
-
-## See Also
-
-- [API docs](apps/api/API_DOCS.md)
-- [API README](apps/api/README.md)
-- [API test documentation](apps/api/test/TEST_DOCUMENTATION.md)
-- [Web README](apps/web/README.md)
-- [Design notes](apps/web/DESIGN.md)
+Both apps are set up for Vercel, but the deployed versions did not match this repo when checked on 2026-12-25: https://runera.vercel.app served an older build, and the [deployed API](https://runners-api-lac.vercel.app) returned errors. Use a local API for development. Details are in [Not confirmed](docs/ARCHITECTURE.md#not-confirmed).
